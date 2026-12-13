@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import PokemonCard from './components/PokemonCard.vue'
 import SearchBar from './components/SearchBar.vue'
 import PaginationBar from './components/PaginationBar.vue'
+import ThemeToggle from './components/ThemeToggle.vue'
 import { fetchPokemonPage, searchPokemon } from './api/pokemon.js'
 
 const status = ref('loading')
@@ -56,7 +57,10 @@ onMounted(loadPokemons)
 
 <template>
   <main class="catalog">
-    <h1>Покемони</h1>
+    <header class="catalog__header">
+      <h1>Покемони</h1>
+      <ThemeToggle class="catalog__theme-toggle" />
+    </header>
 
     <SearchBar v-model="query" @search="search" />
 
@@ -97,6 +101,17 @@ onMounted(loadPokemons)
 <style scoped>
 .catalog {
   padding: 24px;
+}
+
+.catalog__header {
+  position: relative;
+}
+
+.catalog__theme-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
 }
 
 .catalog__grid {

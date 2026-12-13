@@ -9,22 +9,22 @@
   --shadow: rgba(0, 0, 0, 0.06) 0 4px 10px;
 
   font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: light dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #d1d5db;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --card-bg: #1f2028;
-    --border: #2e303a;
-    --accent: #e74c3c;
-    --accent-hover: #c0392b;
-    --shadow: rgba(0, 0, 0, 0.4) 0 4px 10px;
-  }
+:root[data-theme='dark'] {
+  --text: #d1d5db;
+  --text-h: #f3f4f6;
+  --bg: #16171d;
+  --card-bg: #1f2028;
+  --border: #2e303a;
+  --accent: #e74c3c;
+  --accent-hover: #c0392b;
+  --shadow: rgba(0, 0, 0, 0.4) 0 4px 10px;
+
+  color-scheme: dark;
 }
 
 body {
