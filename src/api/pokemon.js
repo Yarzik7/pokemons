@@ -3,6 +3,7 @@ const REQUEST_TIMEOUT_MS = 30_000
 
 const pokemonCache = new Map()
 const pageCache = new Map()
+const descriptionCache = new Map()
 
 export async function fetchPokemon(name, signal) {
   if (pokemonCache.has(name)) {
@@ -19,9 +20,31 @@ export async function fetchPokemon(name, signal) {
     id: data.id,
     name: data.name,
     image: data.sprites?.other?.['official-artwork']?.front_default ?? null,
+    types: (data.types ?? []).map((entry) => entry?.type?.name).filter(Boolean),
+    height: data.height ?? null,
+    weight: data.weight ?? null,
+    abilities: (data.abilities ?? []).map((entry) => entry?.ability?.name).filter(Boolean),
+    species: data.species?.name ?? null,
   }
   pokemonCache.set(name, pokemon)
   return pokemon
+}
+
+export async function fetchPokemonDescription(speciesName) {
+  if (descriptionCache.has(speciesName)) {
+    return descriptionCache.get(speciesName)
+  }
+  const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+  const response = await fetch(`${API_BASE_URL}/pokemon-species/${speciesName}`, { signal })
+  if (!response.ok) {
+    throw new Error(`PokeAPI request for species ${speciesName} failed: ${response.status}`)
+  }
+  const data = await response.json()
+  const englishEntries = (data.flavor_text_entries ?? []).filter((entry) => entry?.language?.name === 'en')
+  const text = englishEntries.at(-1)?.flavor_text?.replace(/\s+/g, ' ').trim()
+  const description = text || null
+  descriptionCache.set(speciesName, description)
+  return description
 }
 
 async function fetchPageList(limit, offset, signal) {

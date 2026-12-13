@@ -4,6 +4,7 @@ import PokemonCard from './components/PokemonCard.vue'
 import SearchBar from './components/SearchBar.vue'
 import PaginationBar from './components/PaginationBar.vue'
 import ThemeToggle from './components/ThemeToggle.vue'
+import PokemonModal from './components/PokemonModal.vue'
 import { fetchPokemonPage, searchPokemon } from './api/pokemon.js'
 
 const status = ref('loading')
@@ -13,6 +14,7 @@ const activeQuery = ref('')
 const page = ref(1)
 const pageSize = ref(8)
 const total = ref(0)
+const selectedPokemon = ref(null)
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)))
 
 let latestRequestId = 0
@@ -83,6 +85,7 @@ onMounted(loadPokemons)
           :key="pokemon.id"
           :name="pokemon.name"
           :image="pokemon.image"
+          @select="selectedPokemon = pokemon"
         />
       </div>
 
@@ -95,6 +98,8 @@ onMounted(loadPokemons)
         @next="goToPage(page + 1)"
       />
     </template>
+
+    <PokemonModal v-if="selectedPokemon" :pokemon="selectedPokemon" @close="selectedPokemon = null" />
   </main>
 </template>
 

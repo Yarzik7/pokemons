@@ -27,6 +27,10 @@
   color-scheme: dark;
 }
 
+:root:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
 }
