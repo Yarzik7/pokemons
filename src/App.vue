@@ -1,20 +1,54 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import PokemonCard from './components/PokemonCard.vue'
-import { fetchPokemons } from './api/pokemon.js'
+import SearchBar from './components/SearchBar.vue'
+import PaginationBar from './components/PaginationBar.vue'
+import { fetchPokemonPage, searchPokemon } from './api/pokemon.js'
 
 const status = ref('loading')
 const pokemons = ref([])
+const query = ref('')
+const activeQuery = ref('')
+const page = ref(1)
+const pageSize = ref(8)
+const total = ref(0)
+const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)))
+
+let latestRequestId = 0
 
 async function loadPokemons() {
+  const requestId = ++latestRequestId
   status.value = 'loading'
   try {
-    pokemons.value = await fetchPokemons()
-    status.value = 'success'
+    const result = activeQuery.value
+      ? await searchPokemon(activeQuery.value)
+      : await fetchPokemonPage({ limit: pageSize.value, offset: (page.value - 1) * pageSize.value })
+    if (requestId !== latestRequestId) return
+    pokemons.value = result.pokemons
+    total.value = result.total
+    status.value = result.pokemons.length > 0 ? 'success' : 'empty'
   } catch {
+    if (requestId !== latestRequestId) return
     pokemons.value = []
     status.value = 'error'
   }
+}
+
+function search() {
+  activeQuery.value = query.value.trim()
+  page.value = 1
+  loadPokemons()
+}
+
+function changePageSize(size) {
+  pageSize.value = size
+  page.value = 1
+  loadPokemons()
+}
+
+function goToPage(newPage) {
+  page.value = newPage
+  loadPokemons()
 }
 
 onMounted(loadPokemons)
@@ -23,6 +57,8 @@ onMounted(loadPokemons)
 <template>
   <main class="catalog">
     <h1>Покемони</h1>
+
+    <SearchBar v-model="query" @search="search" />
 
     <div v-if="status === 'loading'" class="loader" role="status">
       <span class="loader__spinner" aria-hidden="true"></span>
@@ -34,14 +70,27 @@ onMounted(loadPokemons)
       <button type="button" class="error__retry" @click="loadPokemons">Спробувати ще раз</button>
     </div>
 
-    <div v-else class="catalog__grid">
-      <PokemonCard
-        v-for="pokemon in pokemons"
-        :key="pokemon.id"
-        :name="pokemon.name"
-        :image="pokemon.image"
+    <p v-else-if="status === 'empty'" class="empty" role="status">Таких покемонів не знайдено :(</p>
+
+    <template v-else>
+      <div class="catalog__grid">
+        <PokemonCard
+          v-for="pokemon in pokemons"
+          :key="pokemon.id"
+          :name="pokemon.name"
+          :image="pokemon.image"
+        />
+      </div>
+
+      <PaginationBar
+        :page="page"
+        :total-pages="totalPages"
+        :page-size="pageSize"
+        @update:page-size="changePageSize"
+        @prev="goToPage(page - 1)"
+        @next="goToPage(page + 1)"
       />
-    </div>
+    </template>
   </main>
 </template>
 
@@ -91,6 +140,12 @@ onMounted(loadPokemons)
   justify-content: center;
   gap: 12px;
   padding: 48px 0;
+}
+
+.empty {
+  margin: 0;
+  padding: 48px 0;
+  text-align: center;
 }
 
 .error__retry {

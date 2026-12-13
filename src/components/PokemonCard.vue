@@ -1,13 +1,14 @@
 <script setup>
 defineProps({
   name: { type: String, required: true },
-  image: { type: String, required: true },
+  image: { type: String, default: null },
 })
 </script>
 
 <template>
   <article class="pokemon-card">
-    <img class="pokemon-card__image" :src="image" :alt="name" loading="lazy" width="200" height="200" />
+    <img v-if="image" class="pokemon-card__image" :src="image" :alt="name" loading="lazy" width="200" height="200" />
+    <div v-else class="pokemon-card__image pokemon-card__placeholder">Немає зображення</div>
     <h2 class="pokemon-card__name">{{ name }}</h2>
   </article>
 </template>
@@ -31,6 +32,16 @@ defineProps({
   height: auto;
   aspect-ratio: 1;
   object-fit: contain;
+}
+
+.pokemon-card__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  box-sizing: border-box;
 }
 
 .pokemon-card__name {
