@@ -83,8 +83,10 @@ onMounted(loadPokemons)
         <PokemonCard
           v-for="pokemon in pokemons"
           :key="pokemon.id"
+          :id="pokemon.id"
           :name="pokemon.name"
           :image="pokemon.image"
+          :types="pokemon.types"
           @select="selectedPokemon = pokemon"
         />
       </div>
